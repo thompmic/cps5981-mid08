@@ -1,0 +1,19 @@
+# One service, one release selected by the RELEASE env, one data volume that survives a
+# rebuild. Deploy a release with:  RELEASE=v1.2 docker compose up -d --build
+services:
+  ledger:
+    build:
+      context: .
+      args:
+        RELEASE: ${RELEASE:-v1.0}
+    image: mid08-ledger:${RELEASE:-v1.0}
+    environment:
+      RELEASE: ${RELEASE:-v1.0}
+      API_TOKEN: ${API_TOKEN:-s3cr3t-rotate-me}
+    ports:
+      - "8000:8000"
+    volumes:
+      - mid08_data:/data
+
+volumes:
+  mid08_data:
