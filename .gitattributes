@@ -1,0 +1,4 @@
+# The preserved evidence is hashed in SHA256SUMS. Git must not rewrite its bytes on
+# checkout, or sha256sum -c fails on another platform (the Unit 13 lesson). Pin binary.
+assurance/week08/evidence/**  -text
+*.db  binary

@@ -1,0 +1,20 @@
+# /api/report cost asymmetry - BEFORE the fix
+# One cheap GET makes the server do O(n^2) work.
+
+notes=50    -> related_pairs=2,450      time ~0.095s
+notes=400   -> related_pairs=159,600    time ~0.138s
+notes=1500  -> related_pairs=2,248,500  time ~0.66s (3 runs: 0.718 / 0.663 / 0.600)
+
+30x the notes (50 -> 1500) => ~918x the server work (2,450 -> 2,248,500). That is the
+asymmetry: the caller sends one identical request; the server's cost grows with the
+square of data it already holds. At 5,000 notes it is 25,000,000 comparisons per request.
+
+# ---- AFTER the fix (cap input >= 3 chars; closed-form pair count; scan cap 5000) ----
+notes=1500 -> matches=1500  related_pairs=2,248,500 (IDENTICAL - correctness preserved)
+            time 0.092 / 0.081 / 0.079s  (mean ~0.084s, down from ~0.66s = ~8x at n=1500)
+short q ("al") -> rejected: "q must be at least 3 characters"
+
+The pair count is unchanged, so the fix did not change the answer - it changed the cost.
+The nested O(n^2) loop became a single O(n) pass plus a closed-form m*(m-1), bounded by a
+hard scan cap. As n grows the old path is quadratic and the new path stays flat; at n=1500
+the measured drop is ~8x, and the gap widens with every note added.

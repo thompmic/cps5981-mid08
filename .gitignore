@@ -1,0 +1,4 @@
+# Ignore ONLY the top-level working evidence dir (it is copied into assurance/week08/evidence/)
+/evidence/
+__pycache__/
+*.pyc

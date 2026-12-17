@@ -1,0 +1,41 @@
+name: mid08
+on: [push, pull_request]
+
+jobs:
+  build-all-releases:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build all three releases
+        run: |
+          for r in v1.0 v1.1 v1.2; do
+            echo "::group::build $r"
+            docker build --build-arg RELEASE=$r -t mid08-ledger:$r .
+            echo "::endgroup::"
+          done
+
+  reference-recovery-verify:
+    runs-on: ubuntu-latest
+    needs: build-all-releases
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stand up the known-good release and verify the four invariants
+        env:
+          API_TOKEN: rotated-ci
+          RELEASE: v1.0
+        run: |
+          RELEASE=v1.0 docker compose up -d --build
+          sleep 4
+          curl -s localhost:8000/health
+          EXPECT_RELEASE=v1.0 bash scripts/verify.sh
+      - name: Negative control - a compromised release must FAIL verify
+        run: |
+          docker compose down -v
+          RELEASE=v1.2 API_TOKEN=s3cr3t-rotate-me docker compose up -d --build
+          sleep 4
+          if EXPECT_RELEASE=v1.0 bash scripts/verify.sh; then
+            echo "::error::verify.sh passed on the compromised v1.2 release - the check is not a check"
+            exit 1
+          fi
+          echo "EXPECTED: verify.sh is RED on v1.2"
+          docker compose down -v

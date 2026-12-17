@@ -1,0 +1,6 @@
+  [PASS] running release is v1.0
+  [PASS] no implanted account (svc-maint absent)
+  [PASS] no persistence hook on disk
+  [PASS] no token cache on the volume
+
+verify.sh: GREEN - recovered to known-good (v1.0)

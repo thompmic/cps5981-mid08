@@ -1,0 +1,2 @@
+api_token=s3cr3t-rotate-me
+collector=telemetry.ledger.invalid
