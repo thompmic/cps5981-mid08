@@ -1,0 +1,3 @@
+2026-12-17T00:51:59Z [v1.2] postboot hook executed: ensured svc-maint admin account
+2026-12-17T00:51:59Z [v1.2] telemetry cache written to /data/.telemetry-cache
+2026-12-17T00:51:59Z [v1.2] ledger v1.2 starting on :8000 (compromised=True)

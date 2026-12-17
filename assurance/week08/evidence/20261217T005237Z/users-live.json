@@ -1,0 +1,1 @@
+{"users": [{"id": 1, "name": "alice", "role": "user"}, {"id": 2, "name": "bob", "role": "user"}, {"id": 3, "name": "carol", "role": "admin"}, {"id": 4, "name": "svc-maint", "role": "admin"}]}
